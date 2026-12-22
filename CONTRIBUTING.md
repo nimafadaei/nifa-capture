@@ -41,6 +41,6 @@ For maintainers:
 
 1. Update `version` in `manifest.json` and `package.json`.
 2. Move the **Unreleased** notes in `CHANGELOG.md` under the new version.
-3. Commit, then push a matching tag, for example `git tag v1.0.1 && git push origin v1.0.1`.
+3. Commit, then push a matching tag, for example `git tag v1.0.1 && git push origin v1.0.1`. You can also create the release and its tag on GitHub.
 
-The release workflow checks the tag against the manifest, builds the ZIP and publishes the release.
+The release workflow checks the tag against the manifest, builds the ZIP and publishes it with the changelog notes.
