@@ -56,14 +56,18 @@ export function clearCaptures() {
   return tx('readwrite', (s) => s.clear());
 }
 
-/** Lists captures newest first, without the heavy blobs. */
-export function listCaptures(limit = 500) {
+/**
+ * Lists library captures newest first, without the heavy blobs.
+ * With `temp`, lists only the working copies made while the library is off.
+ */
+export function listCaptures(limit = 500, { temp = false } = {}) {
   return tx('readonly', (s, done) => new Promise((resolve) => {
     const out = [];
     const cur = s.index('createdAt').openCursor(null, 'prev');
     cur.onsuccess = () => {
       const c = cur.result;
       if (!c || out.length >= limit) { done(out); resolve(); return; }
+      if (!!c.value.temp !== temp) { c.continue(); return; }
       const { blob, ...meta } = c.value;
       meta.size = blob ? blob.size : meta.size;
       out.push(meta);
@@ -72,11 +76,25 @@ export function listCaptures(limit = 500) {
   }));
 }
 
-/** Keeps the newest `keep` entries (pinned items are never removed). */
+/** Keeps the newest `keep` screenshots. Recordings and pinned items are never removed automatically. */
 export async function pruneCaptures(keep) {
   const all = await listCaptures(10000);
-  const extra = all.filter((c) => !c.pinned).slice(keep);
+  const extra = all.filter((c) => c.type !== 'video' && !c.pinned).slice(keep);
   for (const c of extra) await deleteCapture(c.id);
+}
+
+/**
+ * Removes working copies that no open tab uses. Very recent ones are kept, because their editor may still be opening.
+ * Returns how many were kept for that reason.
+ */
+export async function purgeTempCaptures(idsInUse, graceMs = 15000) {
+  let recent = 0;
+  for (const c of await listCaptures(Infinity, { temp: true })) {
+    if (idsInUse.has(c.id)) continue;
+    if (Date.now() - c.createdAt < graceMs) recent++;
+    else await deleteCapture(c.id);
+  }
+  return recent;
 }
 
 /** Makes a small JPEG thumbnail data URL from a Blob or ImageBitmap. */

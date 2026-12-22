@@ -1,6 +1,6 @@
 // Nifa Capture — screen recorder controller page.
 import { getSettings, setSettings, applyTheme, QUALITY_PRESETS, buildFilename, formatBytes, formatDuration } from '../lib/settings.js';
-import { putCapture, getCapture, deleteCapture, makeThumb, pruneCaptures } from '../lib/db.js';
+import { putCapture, getCapture, deleteCapture, makeThumb } from '../lib/db.js';
 import { fixWebmDuration } from '../lib/webm-fix.js';
 import { icon, hydrateIcons, initTooltips } from '../shared/icons.js';
 
@@ -360,9 +360,10 @@ async function finalize() {
   };
   try { meta.thumb = st.thumbSource ? await makeThumb(st.thumbSource) : ''; } catch { meta.thumb = ''; }
   cleanup();
+  st.resultId = null; st.downloaded = false;
+  settings.keepHistory = (await getSettings()).keepHistory;
   try {
-    st.resultId = await putCapture(meta);
-    if (settings.keepHistory) pruneCaptures(settings.historyLimit).catch(() => {});
+    if (settings.keepHistory) st.resultId = await putCapture(meta);
   } catch (e) { console.warn('could not store recording', e); }
   st.resultBlob = blob; st.resultMeta = meta;
   showResult(meta, blob);
@@ -453,6 +454,9 @@ function showResult(meta, blob) {
     ['Average', meta.duration ? `${((blob.size * 8) / (meta.duration / 1000) / 1e6).toFixed(2)} Mbps` : '—']
   ];
   $('#facts').innerHTML = facts.map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('');
+  $('#keepNote').textContent = st.resultId
+    ? 'Recordings are kept in your local Library until you delete them.'
+    : 'This recording is not in your Library. Download it before you close this tab.';
   $('#resultTitle').textContent = meta.title || 'Your recording';
 }
 
@@ -462,10 +466,13 @@ async function downloadResult() {
   const ext = (st.resultMeta?.mime || blob.type).includes('mp4') ? 'mp4' : 'webm';
   const name = `${($('#fileName').value || 'recording').replace(/[\\/:*?"<>|]+/g, '-')}.${ext}`;
   const url = URL.createObjectURL(blob);
-  try { await chrome.downloads.download({ url, filename: name, saveAs: settings.askWhereToSave }); toast(`${icon('check')} Saved ${name}`); }
+  try { await chrome.downloads.download({ url, filename: name, saveAs: settings.askWhereToSave }); st.downloaded = true; toast(`${icon('check')} Saved ${name}`); }
   catch { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
   setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
+
+/** True when closing this tab would lose the recording. */
+const unsaved = () => !!st.resultBlob && !st.resultId && !st.downloaded;
 
 async function frameToEditor() {
   const v = $('#resultVideo');
@@ -473,7 +480,7 @@ async function frameToEditor() {
   const c = new OffscreenCanvas(v.videoWidth, v.videoHeight);
   c.getContext('2d').drawImage(v, 0, 0);
   const blob = await c.convertToBlob({ type: 'image/png' });
-  const id = await putCapture({ type: 'image', blob, width: c.width, height: c.height, thumb: await makeThumb(blob), title: `Frame at ${formatDuration(v.currentTime * 1000)}`, url: st.resultMeta?.url || '', createdAt: Date.now(), dpr: 1, mode: 'frame' });
+  const id = await putCapture({ type: 'image', temp: !settings.keepHistory, blob, width: c.width, height: c.height, thumb: await makeThumb(blob), title: `Frame at ${formatDuration(v.currentTime * 1000)}`, url: st.resultMeta?.url || '', createdAt: Date.now(), dpr: 1, mode: 'frame' });
   chrome.tabs.create({ url: chrome.runtime.getURL(`src/editor/editor.html?id=${id}`) });
 }
 
@@ -550,7 +557,7 @@ function persistChoices() {
   $('#gotoBtn').addEventListener('click', () => { if (targetTab) { chrome.tabs.update(targetTab.id, { active: true }); chrome.windows.update(targetTab.windowId, { focused: true }); } });
   $('#downloadBtn').addEventListener('click', downloadResult);
   $('#snapBtn').addEventListener('click', frameToEditor);
-  $('#newBtn').addEventListener('click', () => { const v = $('#resultVideo'); v.pause(); showView('setupView'); updateAudioUi(); });
+  $('#newBtn').addEventListener('click', () => { if (unsaved() && !confirm('This recording has not been downloaded and will be lost. Continue?')) return; st.resultBlob = null; const v = $('#resultVideo'); v.pause(); showView('setupView'); updateAudioUi(); });
   $('#deleteBtn').addEventListener('click', async () => {
     if (!confirm('Delete this recording permanently?')) return;
     if (st.resultId) await deleteCapture(st.resultId);
@@ -558,7 +565,7 @@ function persistChoices() {
     showView('setupView'); updateAudioUi();
     toast('Recording deleted');
   });
-  window.addEventListener('beforeunload', (e) => { if (st.recorder) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (st.recorder || unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 
   await chrome.storage.session.set({ recState: { recorderTabId: myTab.id, recording: false } });
   renderSources();

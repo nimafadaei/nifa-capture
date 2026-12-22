@@ -1564,7 +1564,7 @@ async function loadFromDb(id) {
 async function storeNew(blob, meta) {
   try {
     const bmp = await createImageBitmap(blob);
-    const id = await putCapture({ type: 'image', blob, width: bmp.width, height: bmp.height, thumb: await makeThumb(bmp), createdAt: Date.now(), ...meta });
+    const id = await putCapture({ type: 'image', temp: !settings.keepHistory, blob, width: bmp.width, height: bmp.height, thumb: await makeThumb(bmp), createdAt: Date.now(), ...meta });
     doc.meta.id = id;
     window.history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
   } catch { /* ignore */ }

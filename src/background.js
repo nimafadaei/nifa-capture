@@ -1,6 +1,6 @@
 // Nifa Capture — service worker: capture orchestration, stitching, DevTools engine, routing.
 import { getSettings, buildFilename } from './lib/settings.js';
-import { putCapture, makeThumb, pruneCaptures } from './lib/db.js';
+import { putCapture, makeThumb, pruneCaptures, purgeTempCaptures } from './lib/db.js';
 
 const CONTENT = 'src/content/capture.js';
 const MAX_SIDE = 32000;                 // canvas side limit
@@ -60,17 +60,19 @@ async function captureVisible(windowId) {
 // ------------------------------------------------------------------ delivery
 async function deliver(blob, meta) {
   const settings = await getSettings();
+  const direct = settings.afterCapture === 'download';
   const bmp = await createImageBitmap(blob);
   const rec = {
-    type: 'image', blob, width: bmp.width, height: bmp.height,
+    type: 'image', temp: !settings.keepHistory, blob, width: bmp.width, height: bmp.height,
     url: meta.url || '', title: meta.title || '', mode: meta.mode, dpr: meta.dpr || 1,
     thumb: await makeThumb(bmp), createdAt: Date.now(), note: meta.note || ''
   };
   bmp.close?.();
-  const id = await putCapture(rec);
+  // With the library off, the editor still needs a working copy; it is removed once the editor tab closes.
+  const id = settings.keepHistory || !direct ? await putCapture(rec) : null;
   if (settings.keepHistory) pruneCaptures(settings.historyLimit).catch(() => {});
 
-  if (settings.afterCapture === 'download') {
+  if (direct) {
     const fmt = settings.imageFormat;
     let out = blob, ext = 'png';
     if (fmt !== 'png') {
@@ -320,6 +322,21 @@ async function openRecorder(tab) {
     index: tab ? tab.index + 1 : undefined, windowId: tab?.windowId, active: true
   });
 }
+
+// ------------------------------------------------------------------ working copies (library switched off)
+async function cleanTemp(closedTabId) {
+  const pages = chrome.runtime.getURL('src/');
+  const ids = new Set();
+  for (const t of await chrome.tabs.query({})) {
+    const url = t.pendingUrl || t.url || '';
+    if (t.id === closedTabId || !url.startsWith(pages)) continue;
+    const id = new URL(url).searchParams.get('id');
+    if (id) ids.add(id);
+  }
+  if (await purgeTempCaptures(ids)) setTimeout(() => cleanTemp().catch(() => {}), 16000);
+}
+chrome.tabs.onRemoved.addListener((tabId) => { cleanTemp(tabId).catch(() => {}); });
+chrome.runtime.onStartup.addListener(() => { cleanTemp().catch(() => {}); });
 
 // ------------------------------------------------------------------ messages
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

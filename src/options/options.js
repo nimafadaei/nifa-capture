@@ -26,8 +26,8 @@ const SCHEMA = {
     { key: 'askWhereToSave', label: 'Ask where to save each file', desc: 'Show the “Save as” dialog instead of saving to your Downloads folder.', type: 'toggle' },
     { key: 'filenameTemplate', label: 'File name pattern', desc: 'Build names from tokens. Click a token to insert it.', type: 'filename', adv: true },
     { group: 'History' },
-    { key: 'keepHistory', label: 'Keep a library of recent captures', desc: 'Stored only on this computer — nothing is uploaded.', type: 'toggle' },
-    { key: 'historyLimit', label: 'Library size', desc: 'Older items are removed automatically.', type: 'range', min: 10, max: 300, step: 10, unit: ' items', adv: true }
+    { key: 'keepHistory', label: 'Keep a library of recent captures', desc: 'Stored only on this computer — nothing is uploaded. When off, new captures are not kept after you close their tab.', type: 'toggle' },
+    { key: 'historyLimit', label: 'Library size', desc: 'Older screenshots are removed automatically. Recordings stay until you delete them.', type: 'range', min: 10, max: 300, step: 10, unit: ' screenshots', adv: true }
   ],
   screenshot: [
     { group: 'Full page' },

@@ -40,6 +40,7 @@ nav a .ico { width: 17px; height: 17px; }
 .group-title + .setting { border-top: 0; }
 .setting .s-text { flex: 1; min-width: 0; }
 .setting .s-text b { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.setting .s-text small b { display: inline; font-size: inherit; }
 .setting .s-text small { display: block; color: var(--text-3); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
 .setting .s-ctrl { flex: none; display: flex; align-items: center; gap: 10px; }
 .setting.adv { display: none; }

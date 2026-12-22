@@ -45,6 +45,7 @@ The recorder page owns the streams, so recording continues while you move betwee
 | Store | Content |
 | --- | --- |
 | IndexedDB `nifa-capture` | Captures, their metadata and thumbnails |
+| IndexedDB, records with `temp` | Working copies made while the library is off. `cleanTemp()` in the service worker removes them after their editor tab closes. |
 | `chrome.storage.sync` | Settings. Defaults are in `src/lib/settings.js`. |
 | `chrome.storage.local` | Last export format |
 | `chrome.storage.session` | Current recording state |

@@ -15,7 +15,10 @@ Nifa Capture has no account system, analytics, advertising or server of its own.
 
 If you use Chrome Sync, Google may sync the settings between your devices. Screenshots and recordings are not part of that sync.
 
-The library removes its oldest items once it passes the size limit in Settings. Files you export are ordinary files on your computer and are not affected.
+The library removes its oldest screenshots once it passes the size limit in Settings. Recordings stay until you delete them.
+
+When **Keep a library of recent captures** is off, a new screenshot is stored only as a working copy for the editor and removed after you close that tab, or the next time the browser starts. Recordings are not stored unless you download them. Captures saved earlier stay in the library until you delete them.
+ Files you export are ordinary files on your computer and are not affected.
 
 ## Network requests
 

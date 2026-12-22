@@ -78,7 +78,9 @@ For passwords and other secrets, use **Redact**. Blur and pixelate are for appea
 | :---: | :---: |
 | <img src="docs/images/popup.png" width="260" alt="Extension popup"> | <img src="docs/images/library.png" width="560" alt="Library of captures"> |
 
-The library keeps the newest 60 captures by default and deletes older ones, recordings included. You can raise the limit to 300 in **Settings → General** with Advanced mode on.
+The library keeps your newest 60 screenshots and removes older ones. You can raise the limit to 300 in **Settings → General** with Advanced mode on. Recordings stay until you delete them.
+
+You can also turn the library off there. New screenshots are then removed after you close their editor tab, and recordings are only kept if you download them.
 
 ## Keyboard shortcuts
 
