@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Nifa Capture — Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <header class="head">
+    <div class="brand"><img src="../../icons/icon32.png" alt=""><b>Library</b><span class="muted" id="count"></span></div>
+    <div class="filters">
+      <div class="seg" id="filter">
+        <button data-f="all" class="on">All</button><button data-f="image">Screenshots</button><button data-f="video">Recordings</button>
+      </div>
+      <input type="search" id="q" placeholder="Search by title or site…">
+      <a class="btn ghost sm" href="../options/options.html#storage"><span class="i" data-icon="settings"></span>Settings</a>
+    </div>
+  </header>
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <span class="i" data-icon="image"></span>
+      <h2>Nothing here yet</h2>
+      <p class="muted">Your screenshots and recordings will appear here. They never leave this computer.</p>
+    </div>
+  </main>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="library.js"></script>
+</body>
+</html>

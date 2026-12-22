@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "Nifa Capture — Screenshot & Screen Recorder",
+  "short_name": "Nifa Capture",
+  "version": "1.0.0",
+  "description": "Pixel-perfect full-page, area and element screenshots with a pro annotation editor, plus screen recording with live drawing tools.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Nifa Capture",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "src/options/options.html",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "downloads",
+    "tabCapture",
+    "desktopCapture",
+    "contextMenus",
+    "notifications",
+    "debugger"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "commands": {
+    "capture-area": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Capture a selected area"
+    },
+    "capture-full": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Capture the full page"
+    },
+    "freeze-hover": {
+      "suggested_key": { "default": "Alt+Shift+H" },
+      "description": "Freeze / unfreeze hover menus (keep them open)"
+    },
+    "start-recording": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Start / stop screen recording"
+    },
+    "capture-visible": { "description": "Capture the visible part of the page" },
+    "capture-element": { "description": "Pick a page element to capture" }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/camera/camera.html", "src/camera/camera.js", "src/camera/camera.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

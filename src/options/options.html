@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Nifa Capture — Settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <aside class="nav">
+    <div class="brand"><img src="../../icons/icon48.png" alt=""><div><b>Nifa Capture</b><small id="version"></small></div></div>
+    <nav id="navList"></nav>
+    <div class="mode-card">
+      <div class="mode-head"><b>Advanced mode</b><label class="switch"><input type="checkbox" id="advToggle"><span></span></label></div>
+      <small>Show expert options like capture engine, retina scale, bitrate and file naming.</small>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section class="welcome" id="welcome" hidden>
+      <div class="welcome-text">
+        <span class="badge">Welcome 👋</span>
+        <h1>You're all set.</h1>
+        <p>Click the <b>Nifa Capture</b> icon in your toolbar (pin it from the puzzle-piece menu) or use these shortcuts on any page:</p>
+        <div class="kbds">
+          <div><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd><span>Select an area</span></div>
+          <div><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd><span>Full page</span></div>
+          <div><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd><span>Freeze hover menus</span></div>
+          <div><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd><span>Start / stop recording</span></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="closeWelcome" aria-label="Close"><span class="i" data-icon="close"></span></button>
+    </section>
+
+    <header class="page-head">
+      <div>
+        <h1 id="pageTitle">Settings</h1>
+        <p id="pageDesc" class="muted"></p>
+      </div>
+      <input type="search" id="search" placeholder="Search settings…">
+    </header>
+
+    <div id="panels"></div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="tip" id="tip" hidden></div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

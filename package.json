@@ -1,0 +1,23 @@
+{
+  "name": "nifa-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Screenshot, annotation and screen recording extension for Chrome.",
+  "author": "Nima Fadaei (https://nimaafadaei.ir/)",
+  "license": "MIT",
+  "homepage": "https://github.com/nimafadaei/nifa-capture#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nimafadaei/nifa-capture.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nimafadaei/nifa-capture/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node tools/validate.js",
+    "icons": "node tools/make-icons.js"
+  }
+}

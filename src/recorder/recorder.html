@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Nifa Capture — Screen Recorder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="recorder.css">
+</head>
+<body>
+  <header class="head">
+    <div class="brand"><img src="../../icons/icon32.png" alt=""><b>Nifa Capture</b><span class="pill">Recorder</span></div>
+    <div class="head-actions">
+      <a class="btn ghost sm" href="../library/library.html" target="_blank"><span class="i" data-icon="library"></span>Library</a>
+      <a class="btn ghost sm" href="../options/options.html#recording" target="_blank"><span class="i" data-icon="settings"></span>Settings</a>
+    </div>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <main class="view" id="setupView">
+    <div class="intro">
+      <h1>Record your screen</h1>
+      <p id="targetInfo">Choose what to record, set your audio, and hit start.</p>
+    </div>
+
+    <section class="block">
+      <h2><span class="num">1</span> What to record</h2>
+      <div class="sources" id="sources">
+        <button class="source" data-src="tab">
+          <span class="s-ico"><span class="i" data-icon="visible"></span></span>
+          <b>This tab</b>
+          <small>Page content only · no picker · tab audio</small>
+        </button>
+        <button class="source" data-src="window">
+          <span class="s-ico"><span class="i" data-icon="monitor"></span></span>
+          <b>Chrome window</b>
+          <small>Whole browser incl. address bar &amp; tabs</small>
+        </button>
+        <button class="source" data-src="screen">
+          <span class="s-ico"><span class="i" data-icon="monitor"></span></span>
+          <b>Entire screen</b>
+          <small>Everything on your display · system audio</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">2</span> Audio</h2>
+      <div class="audio-grid">
+        <div class="opt">
+          <div class="opt-head">
+            <span class="opt-ico" id="micIco"></span>
+            <div><b>Microphone</b><small>Your voice</small></div>
+            <label class="switch"><input type="checkbox" id="micOn"><span></span></label>
+          </div>
+          <div class="opt-body" id="micBody">
+            <select id="micSelect"><option value="">Default microphone</option></select>
+            <div class="meter"><span id="micLevel"></span></div>
+            <label class="chk"><input type="checkbox" id="noiseOn"> Noise suppression &amp; echo cancel</label>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="opt-head">
+            <span class="opt-ico" id="sysIco"></span>
+            <div><b>System / tab audio</b><small id="sysHint">Sound playing in the tab</small></div>
+            <label class="switch"><input type="checkbox" id="sysOn"><span></span></label>
+          </div>
+          <div class="opt-body"><small class="muted" id="sysNote"></small></div>
+        </div>
+      </div>
+      <div class="audio-summary" id="audioSummary"></div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">3</span> Quality</h2>
+      <div class="presets" id="presets"></div>
+      <div class="custom" id="customRow" hidden>
+        <label>Resolution <select id="cHeight"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option><option value="0">Native</option></select></label>
+        <label>Frame rate <select id="cFps"><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
+        <label>Bitrate <input type="number" id="cKbps" min="300" max="40000" step="100"> kbps</label>
+      </div>
+      <div class="format-row">
+        <label>Format
+          <select id="formatSel"></select>
+        </label>
+        <span class="muted" id="sizeEstimate"></span>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">4</span> Extras</h2>
+      <div class="extras">
+        <label class="extra"><input type="checkbox" id="toolbarOn"><span><b>On-page toolbar</b><small>Draw, highlight &amp; control while recording</small></span></label>
+        <label class="extra"><input type="checkbox" id="rippleOn"><span><b>Click effects</b><small>Show a ripple where you click</small></span></label>
+        <label class="extra"><input type="checkbox" id="haloOn"><span><b>Cursor spotlight</b><small>Soft halo around the mouse</small></span></label>
+        <label class="extra"><input type="checkbox" id="camOn"><span><b>Webcam bubble</b><small>Your face in a draggable circle</small></span></label>
+        <label class="extra"><span><b>Countdown</b><small>Before recording starts</small></span>
+          <select id="countdownSel"><option value="0">Off</option><option value="3">3 s</option><option value="5">5 s</option></select></label>
+      </div>
+    </section>
+
+    <div class="start-row">
+      <button class="btn primary big" id="startBtn"><span class="i" data-icon="record"></span>Start recording</button>
+      <span class="muted">Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> to stop</span>
+    </div>
+    <p class="error" id="setupError" hidden></p>
+  </main>
+
+  <!-- ============ RECORDING ============ -->
+  <main class="view" id="recView" hidden>
+    <div class="rec-card">
+      <div class="rec-status"><span class="dot" id="recDot"></span><span id="recLabel">Recording</span></div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="rec-meta" id="recMeta"></div>
+      <div class="rec-controls">
+        <button class="ctl" id="pauseBtn" data-tip="Pause / resume"><span class="i" data-icon="pause"></span></button>
+        <button class="ctl stop" id="stopBtn" data-tip="Stop & save"><span class="i" data-icon="stop"></span></button>
+        <button class="ctl" id="micBtn" data-tip="Mute / unmute microphone"><span class="i" data-icon="mic"></span></button>
+        <button class="ctl" id="sysBtn" data-tip="Mute / unmute system audio"><span class="i" data-icon="speaker"></span></button>
+      </div>
+      <video id="livePreview" muted playsinline></video>
+      <button class="btn ghost" id="gotoBtn"><span class="i" data-icon="external"></span>Go to recorded tab</button>
+    </div>
+  </main>
+
+  <!-- ============ RESULT ============ -->
+  <main class="view" id="resultView" hidden>
+    <div class="result">
+      <div class="player"><video id="resultVideo" controls playsinline></video></div>
+      <aside class="result-side">
+        <h2 id="resultTitle">Your recording</h2>
+        <dl class="facts" id="facts"></dl>
+        <label class="fname">File name<input type="text" id="fileName"></label>
+        <button class="btn primary wide big" id="downloadBtn"><span class="i" data-icon="download"></span>Download</button>
+        <div class="grid2">
+          <button class="btn ghost" id="snapBtn"><span class="i" data-icon="camera"></span>Frame → editor</button>
+          <button class="btn ghost" id="newBtn"><span class="i" data-icon="record"></span>New recording</button>
+        </div>
+        <button class="btn danger wide" id="deleteBtn"><span class="i" data-icon="trash"></span>Delete recording</button>
+        <p class="muted small">Recordings are kept in your local Library until you delete them.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="countdown" id="bigCountdown" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="tip" id="tip" hidden></div>
+  <script type="module" src="recorder.js"></script>
+</body>
+</html>

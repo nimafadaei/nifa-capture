@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Validate the extension and its version
+        run: node tools/validate.js "$TAG"
+      - name: Build the ZIP
+        run: git archive --format=zip --output="nifa-capture-${TAG#v}.zip" HEAD manifest.json icons src LICENSE
+      - name: Read the release notes from the changelog
+        run: |
+          awk -v v="[${TAG#v}]" '/^## /{p=index($0, v)>0; next} /^\[[^]]+\]: /{next} p' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" "nifa-capture-${TAG#v}.zip" --title "Nifa Capture ${TAG#v}" --notes-file notes.md --verify-tag

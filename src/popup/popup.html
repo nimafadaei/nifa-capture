@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="../../icons/icon48.png" alt=""><div><b>Nifa Capture</b><small id="pageHost">Screenshot &amp; recorder</small></div></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="libraryBtn" data-tip="Library" aria-label="Library"><span class="i" data-icon="library"></span></button>
+      <button class="icon-btn" id="settingsBtn" data-tip="Settings" aria-label="Settings"><span class="i" data-icon="settings"></span></button>
+    </div>
+  </header>
+
+  <div class="notice" id="restricted" hidden>Chrome blocks extensions on this page — only <b>visible area</b> and <b>screen</b> capture are available here.</div>
+
+  <section class="section">
+    <div class="sec-title">Screenshot</div>
+    <div class="grid">
+      <button class="act" data-mode="area" data-scriptable>
+        <span class="a-ico" data-icon="area"></span><span class="a-txt"><b>Select area</b><small>Drag any region · auto-scrolls</small></span><kbd>Alt⇧S</kbd>
+      </button>
+      <button class="act" data-mode="full" data-scriptable>
+        <span class="a-ico" data-icon="fullpage"></span><span class="a-txt"><b>Full page</b><small>Entire page, top to bottom</small></span><kbd>Alt⇧F</kbd>
+      </button>
+      <button class="act" data-mode="visible">
+        <span class="a-ico" data-icon="visible"></span><span class="a-txt"><b>Visible part</b><small>What you see right now</small></span>
+      </button>
+      <button class="act" data-mode="element" data-scriptable>
+        <span class="a-ico" data-icon="element"></span><span class="a-txt"><b>Pick element</b><small>Click a section / component</small></span>
+      </button>
+      <button class="act" data-mode="delayed">
+        <span class="a-ico" data-icon="timer"></span><span class="a-txt"><b>Delayed</b><small>Time to open menus</small></span>
+        <select id="delaySel" aria-label="Delay"><option value="3">3s</option><option value="5">5s</option><option value="10">10s</option></select>
+      </button>
+      <button class="act" data-mode="desktop">
+        <span class="a-ico" data-icon="monitor"></span><span class="a-txt"><b>Screen / window</b><small>Incl. Chrome address bar</small></span>
+      </button>
+    </div>
+
+    <div class="freeze" id="freezeCard" data-scriptable>
+      <span class="f-ico" data-icon="snow"></span>
+      <div class="f-txt">
+        <b id="freezeTitle">Keep hover menus open</b>
+        <small id="freezeSub">Freezes dropdowns & hover states so they stay in the shot</small>
+      </div>
+      <button class="btn sm" id="freezeBtn">Freeze in 3s</button>
+    </div>
+    <p class="hint">Tip: hover a menu and press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> to freeze it instantly.</p>
+  </section>
+
+  <section class="section rec">
+    <div class="sec-title">Screen recording</div>
+    <div class="rec-row" id="recIdle">
+      <div class="chips" id="srcChips">
+        <button data-src="tab">Tab</button><button data-src="window">Window</button><button data-src="screen">Screen</button>
+      </div>
+      <div class="toggles">
+        <button class="tgl" id="micTgl" data-tip="Microphone"><span class="i" data-icon="mic"></span></button>
+        <button class="tgl" id="sysTgl" data-tip="System / tab audio"><span class="i" data-icon="speaker"></span></button>
+      </div>
+    </div>
+    <button class="btn rec-btn" id="recBtn"><span class="i" data-icon="record"></span><span id="recLabel">Start recording</span></button>
+  </section>
+
+  <section class="section recent" id="recentSec" hidden>
+    <div class="sec-title">Recent <a href="#" id="seeAll">See all</a></div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <div class="tip" id="tip" hidden></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

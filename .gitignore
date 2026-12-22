@@ -1,0 +1,19 @@
+# Packages and signing keys
+*.zip
+*.crx
+*.pem
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# System and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Local environment
+.env
+.env.*

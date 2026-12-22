@@ -1,0 +1,59 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Persian. Please remove private information from screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Area or element capture
+        - Full-page capture
+        - Visible, delayed or screen capture
+        - Hover freezing
+        - Editor or export
+        - Screen recording
+        - Library or settings
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Capture engine
+      options:
+        - Standard
+        - Pixel-perfect
+        - Not relevant
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Only if the problem happens on a public page.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Nifa Capture 1.0.0, Chrome 140, Windows 11
+    validations:
+      required: true

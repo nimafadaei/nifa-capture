@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Nifa Capture — Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../icons/icon32.png" alt="">
+      <div class="doc-meta">
+        <div class="doc-title" id="docTitle">Screenshot</div>
+        <div class="doc-sub" id="docSub"></div>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <button class="icon-btn" id="undoBtn" data-tip="Undo (Ctrl+Z)"></button>
+      <button class="icon-btn" id="redoBtn" data-tip="Redo (Ctrl+Shift+Z)"></button>
+      <span class="sep"></span>
+      <button class="icon-btn" id="zoomOutBtn" data-tip="Zoom out (-)"></button>
+      <button class="zoom-label" id="zoomLabel" data-tip="Fit to screen (Ctrl+0)">100%</button>
+      <button class="icon-btn" id="zoomInBtn" data-tip="Zoom in (+)"></button>
+      <button class="icon-btn" id="actualBtn" data-tip="Actual size (Ctrl+1)"></button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn ghost" id="panelBtn" data-tip="Canvas, background & image tools"></button>
+      <button class="btn ghost" id="copyBtn" data-tip="Copy image (Ctrl+Shift+C)"><span class="i" data-icon="copy"></span><span>Copy</span></button>
+      <button class="btn ghost" id="printBtn" data-tip="Print"><span class="i" data-icon="printer"></span></button>
+      <div class="split">
+        <button class="btn primary" id="saveBtn" data-tip="Save (Ctrl+S)"><span class="i" data-icon="download"></span><span id="saveLabel">Save PNG</span></button>
+        <button class="btn primary caret" id="saveMenuBtn" aria-label="More formats"><span class="i" data-icon="chevron"></span></button>
+        <div class="menu" id="saveMenu" hidden>
+          <div class="menu-title">Export as</div>
+          <button data-fmt="png"><b>PNG</b><span>Lossless · best for UI</span></button>
+          <button data-fmt="jpg"><b>JPG</b><span>Small file · photos</span></button>
+          <button data-fmt="webp"><b>WebP</b><span>Smallest · modern</span></button>
+          <div class="menu-sep"></div>
+          <button data-fmt="pdf-single"><b>PDF</b><span>One continuous page</span></button>
+          <button data-fmt="pdf-a4"><b>PDF · A4</b><span>Split into A4 pages</span></button>
+          <button data-fmt="pdf-letter"><b>PDF · Letter</b><span>Split into Letter pages</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="propbar" id="propbar"></div>
+
+  <main class="workspace">
+    <nav class="toolbar" id="toolbar" aria-label="Tools"></nav>
+
+    <section class="stage" id="stage">
+      <canvas id="view"></canvas>
+      <textarea id="textEditor" spellcheck="false" hidden></textarea>
+      <div class="crop-bar" id="cropBar" hidden>
+        <span id="cropInfo"></span>
+        <select id="cropRatio" aria-label="Aspect ratio">
+          <option value="free">Free</option><option value="1">1:1</option><option value="1.7778">16:9</option>
+          <option value="1.3333">4:3</option><option value="0.5625">9:16</option><option value="1.5">3:2</option>
+        </select>
+        <button class="btn ghost" id="cropCancel">Cancel</button>
+        <button class="btn primary" id="cropApply">Apply crop</button>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-card">
+          <div class="empty-icon"><span class="i" data-icon="image"></span></div>
+          <h2 id="emptyTitle">Open an image</h2>
+          <p id="emptyText">Paste (Ctrl+V), drop a file here, or capture your screen.</p>
+          <div class="empty-actions" id="emptyActions"></div>
+        </div>
+      </div>
+      <div class="zoom-hint" id="hint"></div>
+    </section>
+
+    <aside class="side" id="side" hidden>
+      <section class="card">
+        <header><h3>Background &amp; frame</h3><label class="switch"><input type="checkbox" id="frameOn"><span></span></label></header>
+        <div class="frame-body" id="frameBody">
+          <div class="swatches bg" id="bgSwatches"></div>
+          <label class="row">Padding <input type="range" id="framePad" min="0" max="200" value="64"><output></output></label>
+          <label class="row">Corner radius <input type="range" id="frameRadius" min="0" max="40" value="12"><output></output></label>
+          <label class="row">Shadow <input type="range" id="frameShadow" min="0" max="80" value="40"><output></output></label>
+          <label class="row">Aspect
+            <select id="frameAspect"><option value="auto">Auto</option><option value="1.7778">16:9</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="0.8">4:5</option></select>
+          </label>
+          <label class="row">Browser window
+            <select id="frameBrowser"><option value="none">None</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          </label>
+        </div>
+      </section>
+      <section class="card">
+        <header><h3>Image</h3></header>
+        <div class="grid2">
+          <button class="btn ghost" id="rotLeft"><span class="i" data-icon="rotl"></span>Rotate</button>
+          <button class="btn ghost" id="rotRight"><span class="i" data-icon="rotr"></span>Rotate</button>
+          <button class="btn ghost" id="flipH"><span class="i" data-icon="flip"></span>Flip</button>
+          <button class="btn ghost" id="resizeBtn"><span class="i" data-icon="resize"></span>Resize</button>
+        </div>
+        <div class="resize-row" id="resizeRow" hidden>
+          <input type="number" id="resizeW" min="1"> × <input type="number" id="resizeH" min="1">
+          <button class="btn primary sm" id="resizeApply">Apply</button>
+        </div>
+        <button class="btn ghost wide" id="clearAll"><span class="i" data-icon="trash"></span>Remove all annotations</button>
+      </section>
+      <section class="card">
+        <header><h3>Layers</h3><span class="muted" id="layerCount"></span></header>
+        <ul class="layers" id="layers"></ul>
+      </section>
+      <section class="card info">
+        <header><h3>Capture info</h3></header>
+        <dl id="infoList"></dl>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="tip" id="tip" hidden></div>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
